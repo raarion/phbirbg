@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Data Shodaqoh Pemuda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --em-900: #064e3b; --em-800: #065f46; --em-700: #047857; --em-600: #059669;
+      --em-100: #d1fae5; --em-50: #ecfdf5;
+      --gold-700: #b45309; --gold-600: #d97706; --gold-500: #f59e0b; --gold-100: #fef3c7;
+      --slate-900: #0f172a; --slate-700: #334155; --slate-500: #64748b;
+      --slate-400: #94a3b8; --slate-300: #cbd5e1; --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9; --slate-50: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: var(--slate-900); min-height: 100vh; display: flex; justify-content: center; }
+    .mobile-shell { width: 100%; max-width: 430px; min-height: 100vh; background: #ffffff; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 40px rgba(0, 0, 0, 0.4); }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--slate-200); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .topbar-row { display: flex; gap: 8px; align-items: center; }
+    .search-box { position: relative; flex: 1; }
+    .search-box input { width: 100%; padding: 9px 12px 9px 34px; border-radius: 10px; border: 1.5px solid var(--slate-200); font-family: inherit; font-size: 13px; outline: none; background: var(--slate-50); color: var(--slate-900); transition: all 0.18s; }
+    .search-box input:focus { border-color: var(--em-600); background: #fff; }
+    .search-box svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--slate-400); }
+
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid var(--slate-200); background: #fff; color: var(--slate-700); cursor: pointer; transition: all 0.15s; flex-shrink: 0; }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 17px; height: 17px; }
+    .icon-btn.primary { background: var(--em-800); border-color: var(--em-800); color: #fff; }
+    .icon-btn.logged-in { background: var(--gold-100); border-color: var(--gold-500); color: var(--gold-700); }
+
+    .sync-bar { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--slate-500); }
+    .sync-status { display: inline-flex; align-items: center; gap: 5px; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--slate-400); }
+    .sync-dot.online { background: var(--em-600); }
+    .sync-dot.offline { background: var(--slate-400); }
+    .sync-dot.error { background: #dc2626; }
+    .session-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; background: var(--em-50); color: var(--em-800); border-radius: 999px; font-weight: 600; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .hero { padding: 22px 18px 18px; background: linear-gradient(160deg, #064e3b 0%, #065f46 55%, #0f766e 100%); color: #fff; position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(245,158,11,0.28), transparent 65%); pointer-events: none; }
+    .hero-caption { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #fcd34d; margin-bottom: 6px; }
+    .hero-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: 0.2px; }
+    .hero-sub { font-size: 12px; color: #d1fae5; margin-top: 4px; font-weight: 400; }
+    .hero-meta { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 11.5px; color: #fef3c7; background: rgba(0, 0, 0, 0.22); padding: 5px 10px; border-radius: 6px; font-weight: 500; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-bottom: 1px solid var(--slate-200); background: #fff; }
+    .stat { padding: 12px 10px; text-align: center; border-right: 1px solid var(--slate-200); }
+    .stat:last-child { border-right: none; }
+    .stat-lbl { font-size: 9.5px; color: var(--slate-500); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: block; }
+    .stat-val { font-size: 15px; font-weight: 700; color: var(--em-800); margin-top: 2px; display: block; }
+    .stat-val.money { color: var(--gold-700); }
+
+    .table-wrap { background: #fff; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    thead th { background: #fff; color: var(--slate-500); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 10px 8px; text-align: left; border-bottom: 2px solid var(--em-800); }
+    thead th.col-no { width: 36px; text-align: center; }
+    thead th.col-name { width: auto; }
+    thead th.col-cek { width: 42px; text-align: center; }
+    thead th.col-ket { width: 80px; text-align: right; padding-right: 10px; }
+    thead th.col-act { width: 34px; text-align: center; }
+
+    tbody tr { border-bottom: 1px solid var(--slate-100); transition: background 0.14s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr.checked { background: var(--em-50); }
+    tbody td { padding: 10px 8px; font-size: 13px; vertical-align: middle; }
+    td.c-no { text-align: center; font-weight: 600; font-size: 11.5px; color: var(--slate-500); font-variant-numeric: tabular-nums; }
+    td.c-name { font-weight: 500; color: var(--slate-900); line-height: 1.3; word-break: break-word; }
+    td.c-cek { text-align: center; }
+    .cek-indicator { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--slate-300); background: #fff; }
+    .cek-indicator.on { background: var(--em-700); border-color: var(--em-700); }
+    .cek-indicator svg { width: 11px; height: 11px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+    .cek-indicator.on svg { opacity: 1; }
+    td.c-ket { text-align: right; padding-right: 10px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ket-val { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; }
+    .ket-val.hundred { background: var(--em-100); color: var(--em-800); }
+    .ket-val.fifty { background: var(--gold-100); color: var(--gold-700); }
+    .ket-val.custom { background: var(--slate-100); color: var(--slate-700); }
+    .ket-val.none { color: var(--slate-400); font-weight: 500; }
+    td.c-act { text-align: center; }
+    .dots-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: none; background: transparent; color: var(--slate-400); cursor: pointer; transition: background 0.15s; }
+    .dots-btn:active { background: var(--slate-100); }
+    .dots-btn svg { width: 16px; height: 16px; }
+
+    .cta { margin: 18px 14px; padding: 22px 18px; background: linear-gradient(160deg, #fef9e7 0%, #fffbeb 55%, #fef3c7 100%); border: 1px solid #fde68a; border-radius: 16px; position: relative; overflow: hidden; }
+    .cta::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--gold-500), var(--em-700)); }
+    .cta-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-700); margin-bottom: 8px; }
+    .cta-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--slate-900); line-height: 1.2; margin-bottom: 10px; }
+    .cta-body { font-size: 12.5px; line-height: 1.65; color: var(--slate-700); margin-bottom: 16px; }
+    .cta-body em { font-style: normal; color: var(--em-800); font-weight: 600; }
+    .cta-divider { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 11px; font-weight: 600; color: var(--gold-700); text-transform: uppercase; letter-spacing: 0.6px; }
+    .cta-divider::before, .cta-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #fbbf24, transparent); }
+    .committee-list { display: flex; flex-direction: column; gap: 8px; }
+    .committee-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid #fde68a; border-radius: 10px; padding: 9px 12px; }
+    .committee-info { flex: 1; min-width: 0; }
+    .committee-name { font-size: 12.5px; font-weight: 600; color: var(--slate-900); line-height: 1.2; }
+    .committee-role { font-size: 10.5px; color: var(--slate-500); margin-top: 1px; }
+    .wa-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; background: #25d366; color: #fff; border-radius: 8px; font-size: 11px; font-weight: 600; text-decoration: none; transition: background 0.15s, transform 0.15s; flex-shrink: 0; }
+    .wa-btn:active { transform: scale(0.95); }
+    .wa-btn svg { width: 13px; height: 13px; fill: #fff; }
+
+    .footer { padding: 16px 14px 24px; text-align: center; font-size: 10.5px; color: var(--slate-400); border-top: 1px solid var(--slate-100); }
+    .footer strong { color: var(--slate-700); }
+
+    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; animation: fadeIn 0.18s ease; }
+    .overlay.sheet-overlay { align-items: flex-end; padding: 0; }
+    .overlay.hidden { display: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes scaleIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .action-sheet { background: #fff; width: 100%; max-width: 430px; border-radius: 20px 20px 0 0; padding: 6px 0 22px; animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    .sheet-handle { width: 36px; height: 4px; background: var(--slate-300); border-radius: 999px; margin: 6px auto 12px; }
+    .sheet-header { padding: 0 18px 12px; border-bottom: 1px solid var(--slate-100); }
+    .sheet-title { font-size: 14px; font-weight: 700; color: var(--slate-900); }
+    .sheet-subtitle { font-size: 11.5px; color: var(--slate-500); margin-top: 1px; }
+    .sheet-actions { padding: 6px 8px 0; }
+    .sheet-action { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 12px; border-radius: 10px; border: none; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--slate-900); cursor: pointer; text-align: left; transition: background 0.14s; }
+    .sheet-action:active { background: var(--slate-100); }
+    .sheet-action .icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: var(--em-50); color: var(--em-800); }
+    .sheet-action .icon svg { width: 16px; height: 16px; }
+    .sheet-action.danger .icon { background: #fee2e2; color: #b91c1c; }
+    .sheet-action.danger { color: #b91c1c; }
+    .sheet-action .lock-hint { margin-left: auto; font-size: 10px; color: var(--slate-400); background: var(--slate-100); padding: 2px 7px; border-radius: 999px; font-weight: 600; text-transform: uppercase; }
+
+    .modal-card { background: #fff; width: 100%; max-width: 360px; border-radius: 16px; padding: 22px 20px 18px; animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--slate-900); margin-bottom: 4px; }
+    .modal-desc { font-size: 12px; color: var(--slate-500); line-height: 1.5; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--slate-700); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .field input[type="text"], .field input[type="password"] { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1.5px solid var(--slate-200); font-family: inherit; font-size: 13.5px; outline: none; color: var(--slate-900); background: var(--slate-50); transition: all 0.16s; }
+    .field input[type="text"]:focus, .field input[type="password"]:focus { border-color: var(--em-600); background: #fff; }
+    .check-field { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 9px; background: var(--em-50); border: 1px solid var(--em-100); cursor: pointer; margin-bottom: 14px; }
+    .check-field input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--em-700); cursor: pointer; }
+    .check-field span { font-size: 12.5px; font-weight: 500; color: var(--em-900); }
+    .error-msg { font-size: 11.5px; color: #b91c1c; background: #fee2e2; padding: 7px 10px; border-radius: 7px; margin-bottom: 12px; display: none; }
+    .error-msg.show { display: block; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .modal-actions button { flex: 1; padding: 11px 14px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: transform 0.12s; }
+    .modal-actions button:active { transform: scale(0.97); }
+    .btn-cancel { background: var(--slate-100); color: var(--slate-700); }
+    .btn-primary { background: var(--em-800); color: #fff; }
+    .btn-danger { background: #b91c1c; color: #fff; }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--slate-900); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 500; z-index: 2000; opacity: 0; transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 10px 24px rgba(0,0,0,0.3); pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: var(--em-800); }
+    .toast.error { background: #b91c1c; }
+    .toast.warn { background: var(--gold-700); }
+  </style>
+</head>
+<body>
+
+<div class="mobile-shell">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="searchInput" placeholder="Cari nama pemuda..." oninput="filterRows()">
+      </div>
+      <button class="icon-btn" id="loginBtn" onclick="handleLoginButton()" title="Login Panitia">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      </button>
+      <button class="icon-btn primary" onclick="downloadPNG()" title="Unduh PNG">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </button>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-status"><span class="sync-dot" id="syncDot"></span><span id="syncText">Memuat data...</span></div>
+      <span id="sessionChipContainer"></span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-caption">Kampung Rawa Badak</div>
+    <div class="hero-title">Data Shodaqoh<br>Pemuda</div>
+    <div class="hero-sub">Peringatan Isra Miraj Nabi Muhammad SAW</div>
+    <div class="hero-meta">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>09 Januari 2027</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-lbl">Total</span><span class="stat-val" id="statTotal">0</span></div>
+    <div class="stat"><span class="stat-lbl">Terisi</span><span class="stat-val" id="statChecked">0</span></div>
+    <div class="stat"><span class="stat-lbl">Terkumpul</span><span class="stat-val money" id="statMoney">Rp 0</span></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-no">#</th>
+          <th class="col-name">Nama</th>
+          <th class="col-cek">Cek</th>
+          <th class="col-ket">Ket.</th>
+          <th class="col-act"></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="cta">
+    <div class="cta-eyebrow">Mari Berbagi</div>
+    <div class="cta-title">Setiap Butir Kebaikan<br>Adalah Cahaya</div>
+    <div class="cta-body">
+      Dalam peringatan <em>Isra Miraj Nabi Muhammad SAW</em> ini, mari kita semarakkan dengan berbagi kepada sesama. Sekecil apapun yang kita titipkan, insyaAllah akan menjadi amal yang tak pernah sia-sia — menjadi cahaya di hari yang penuh pertanggungjawaban. <em>Barakallahu fiikum.</em>
+    </div>
+    <div class="cta-divider">Hubungi Panitia</div>
+    <div class="committee-list" id="committeeList"></div>
+  </div>
+
+  <div class="footer"><strong>Kampung Rawa Badak</strong> · Peringatan Isra Miraj 2027</div>
+</div>
+
+<!-- ACTION SHEET -->
+<div class="overlay sheet-overlay hidden" id="actionSheetOverlay" onclick="closeActionSheet(event)">
+  <div class="action-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="sheetTitle">Pemuda</div>
+      <div class="sheet-subtitle" id="sheetSubtitle">Pilih tindakan</div>
+    </div>
+    <div class="sheet-actions">
+      <button class="sheet-action" onclick="doToggleCheck()">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+        <span id="toggleBtnLabel">Tandai Shodaqoh 100.000</span>
+      </button>
+      <button class="sheet-action" onclick="doEdit()">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></span>
+        <span>Edit Data</span>
+        <span class="lock-hint" id="editLockHint">🔒</span>
+      </button>
+      <button class="sheet-action" onclick="doAdd()">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+        <span>Tambah di Bawah</span>
+        <span class="lock-hint" id="addLockHint">🔒</span>
+      </button>
+      <button class="sheet-action danger" onclick="doDelete()">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></span>
+        <span>Hapus</span>
+        <span class="lock-hint" id="delLockHint">🔒</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL (username + password) -->
+<div class="overlay hidden" id="loginOverlay" onclick="closeLogin(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-title">Akses Panitia</div>
+    <div class="modal-desc">Masukkan username dan password panitia untuk melanjutkan.</div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLogin()">
+    </div>
+    <div class="error-msg" id="loginError"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeLogin()">Batal</button>
+      <button class="btn-primary" onclick="submitLogin()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="overlay hidden" id="editOverlay" onclick="closeEdit(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-title" id="editTitle">Edit Data</div>
+    <div class="modal-desc" id="editDesc">Perbarui informasi pemuda</div>
+    <div class="field">
+      <label>Nama</label>
+      <input type="text" id="editNama" />
+    </div>
+    <div class="field">
+      <label>Keterangan (Nominal)</label>
+      <input type="text" id="editKet" placeholder="100.000 / 50.000 / -" />
+    </div>
+    <label class="check-field">
+      <input type="checkbox" id="editChecked">
+      <span>Tandai sudah shodaqoh</span>
+    </label>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEdit()">Batal</button>
+      <button class="btn-primary" onclick="saveEdit()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="overlay hidden" id="confirmOverlay" onclick="closeConfirm(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-title" id="confirmTitle">Konfirmasi</div>
+    <div class="modal-desc" id="confirmDesc"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Batal</button>
+      <button class="btn-danger" onclick="executeConfirm()">Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   KONFIGURASI JSONBIN
+   ============================================================ */
+const JSONBIN_CONFIG = {
+  BIN_ID: '6b20364b9ae09061bbaf1cbc',
+  MASTER_KEY: '$2a$10$3UtO.UWR7FIlSVzJ1vepBupopkqK4t4dlMxOsJwU4bzWZZfkmGfHm',
+  AUTO_SYNC: true
+};
+
+/* ============================================================
+   NOMOR WHATSAPP PANITIA
+   Format: '6281234567890' (tanpa +, tanpa spasi)
+   ============================================================ */
+const COMMITTEE = [
+  { name: 'Adi/Tompel',    role: 'Ketua Panitia',   wa: '6285893193350' },
+  { name: 'Pendi',         role: 'Wakil Ketua',     wa: '62895338154070' },
+  { name: 'Irwan/Adul',    role: 'Bendahara',       wa: '6288294581749' },
+  { name: 'Furqon',        role: 'Wakil Bendahara', wa: '6285779338925' },
+  { name: 'Topik/Gepeng',  role: 'Koordinator',     wa: '6281293102522' },
+  { name: 'Sarif',         role: 'Koordinator',     wa: '6288293341523' },
+  { name: 'Jamal',         role: 'Koordinator',     wa: '6285718708437' }
+];
+const WA_MESSAGE = 'Assalamualaikum';
+
+/* ============================================================
+   DATA DEFAULT
+   ============================================================ */
+const DEFAULT_DATA = [
+  { nama: 'Latif',          checked: false, ket: '-' },
+  { nama: 'Eri / BH',       checked: false, ket: '-' },
+  { nama: 'Bangco',         checked: false, ket: '-' },
+  { nama: 'Badak',          checked: true,  ket: '100.000' },
+  { nama: 'Jalu',           checked: false, ket: '-' },
+  { nama: 'Riyanah',        checked: false, ket: '-' },
+  { nama: 'Yadong',         checked: false, ket: '-' },
+  { nama: 'Endrik',         checked: false, ket: '-' },
+  { nama: 'Bari',           checked: false, ket: '-' },
+  { nama: 'Komat',          checked: false, ket: '-' },
+  { nama: 'Tomi',           checked: false, ket: '-' },
+  { nama: 'Nori',           checked: false, ket: '-' },
+  { nama: 'Ukon',           checked: false, ket: '-' },
+  { nama: 'Lisa',           checked: false, ket: '-' },
+  { nama: 'Tati',           checked: false, ket: '-' },
+  { nama: 'Nita',           checked: false, ket: '-' },
+  { nama: 'Pinah',          checked: true,  ket: '100.000' },
+  { nama: 'Maika',          checked: false, ket: '-' },
+  { nama: 'Ino',            checked: false, ket: '-' },
+  { nama: 'Endar',          checked: false, ket: '-' },
+  { nama: 'Irpan',          checked: false, ket: '-' },
+  { nama: 'Bolang',         checked: false, ket: '-' },
+  { nama: 'Pendi',          checked: true,  ket: '100.000' },
+  { nama: 'Mamen',          checked: true,  ket: '100.000' },
+  { nama: 'Acong',          checked: true,  ket: '100.000' },
+  { nama: 'Sarip',          checked: false, ket: '-' },
+  { nama: 'Andri / Ongki',  checked: false, ket: '-' },
+  { nama: 'Oji',            checked: false, ket: '-' },
+  { nama: 'Goval',          checked: false, ket: '-' },
+  { nama: 'Mel',            checked: false, ket: '-' },
+  { nama: 'Mila Sinan',     checked: false, ket: '-' },
+  { nama: 'Rica',           checked: false, ket: '-' },
+  { nama: 'Dani',           checked: true,  ket: '100.000' },
+  { nama: 'Rudi',           checked: false, ket: '-' },
+  { nama: 'Janwar',         checked: false, ket: '-' },
+  { nama: 'Riwan',          checked: false, ket: '-' },
+  { nama: 'Bule',           checked: false, ket: '-' },
+  { nama: 'Lukman',         checked: false, ket: '-' },
+  { nama: 'Lia SRL',        checked: true,  ket: '100.000' },
+  { nama: 'Ujung',          checked: false, ket: '50.000' },
+  { nama: 'Nadia',          checked: false, ket: '-' },
+  { nama: 'Bang Adi',       checked: false, ket: '50.000' },
+  { nama: 'Jaim',           checked: true,  ket: '100.000' },
+  { nama: 'Elsa',           checked: false, ket: '-' },
+  { nama: 'Riska',          checked: false, ket: '-' },
+  { nama: 'Herdi',          checked: false, ket: '-' },
+  { nama: 'Cacol',          checked: false, ket: '-' },
+  { nama: 'Belen',          checked: true,  ket: '100.000' },
+  { nama: 'Dacong',         checked: false, ket: '-' },
+  { nama: 'Rendi',          checked: false, ket: '-' },
+  { nama: 'Kendre',         checked: false, ket: '-' },
+  { nama: 'Geng',           checked: true,  ket: '100.000' },
+  { nama: 'Minul',          checked: true,  ket: '100.000' },
+  { nama: 'Rosi',           checked: false, ket: '-' },
+  { nama: 'Fitri Lamin',    checked: false, ket: '-' },
+  { nama: 'Imah',           checked: false, ket: '-' },
+  { nama: 'Nadia',          checked: false, ket: '-' },
+  { nama: 'Reni',           checked: false, ket: '-' },
+  { nama: 'Ikbal',          checked: false, ket: '-' },
+  { nama: 'Ahong',          checked: false, ket: '-' },
+  { nama: 'Topan',          checked: false, ket: '-' },
+  { nama: 'Laura',          checked: false, ket: '-' },
+  { nama: 'Irman',          checked: false, ket: '-' },
+  { nama: 'Rafly',          checked: false, ket: '-' },
+  { nama: 'Dioot',          checked: false, ket: '-' },
+  { nama: 'Bungker',        checked: true,  ket: '100.000' },
+  { nama: 'Masreng',        checked: false, ket: '-' },
+  { nama: 'Faisal',         checked: false, ket: '-' },
+  { nama: 'Toke',           checked: true,  ket: '100.000' },
+  { nama: 'Rove',           checked: false, ket: '-' },
+  { nama: 'Jinad',          checked: false, ket: '-' },
+  { nama: 'Asuk',           checked: false, ket: '-' },
+  { nama: 'Azil',           checked: false, ket: '-' },
+  { nama: 'Bima',           checked: false, ket: '-' },
+  { nama: 'Nunon',          checked: false, ket: '-' },
+  { nama: 'Oji',            checked: false, ket: '-' },
+  { nama: 'Elu',            checked: false, ket: '-' },
+  { nama: 'Pebi',           checked: false, ket: '-' },
+  { nama: 'Dinda',          checked: true,  ket: '100.000' },
+  { nama: 'Geveng',         checked: false, ket: '-' },
+  { nama: 'Ubeng',          checked: false, ket: '-' },
+  { nama: 'Asep',           checked: false, ket: '-' },
+  { nama: 'Hendrik',        checked: false, ket: '-' },
+  { nama: 'Tompel',         checked: false, ket: '-' },
+  { nama: 'Iwan',           checked: false, ket: '-' },
+  { nama: 'Ayub',           checked: false, ket: '-' }
+];
+
+/* ============================================================
+   ENGINE OBFUSKASI KREDENSIAL
+   ============================================================ */
+const _k = 'RB09';
+
+function _enc(str) {
+  let bin = '';
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i) ^ _k.charCodeAt(i % _k.length);
+    bin += c.toString(2).padStart(8, '0');
+  }
+  return bin;
+}
+
+function _dec(bin) {
+  if (!bin || bin.length % 8 !== 0) return '';
+  let out = '';
+  for (let i = 0; i < bin.length; i += 8) {
+    const c = parseInt(bin.substr(i, 8), 2);
+    if (isNaN(c)) return '';
+    out += String.fromCharCode(c ^ _k.charCodeAt((i / 8) % _k.length));
+  }
+  return out;
+}
+
+/* Akun tersimpan dalam bentuk biner (tidak human-readable) */
+const _accounts = [
+  {
+    u: '0011001100100110010111010101000000111100',
+    p: '00111011001011110001110100001011011000100111000000000111',
+    role: 'admin'
+  },
+  {
+    u: '00100010001000110101111001010000001001100010101101010001',
+    p: '000000100000101001110010011100000111111100010000011100100101111001111100011100100000100100001001011000110111000000000111',
+    role: 'panitia'
+  }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let pemudaData = [];
+let _session = null;
+let _pendingAfterLogin = null;
+let _sheetIndex = -1;
+let _editMode = 'edit';
+let _editIndex = -1;
+let _confirmCb = null;
+let _syncTimer = null;
+
+/* ============================================================
+   UTIL
+   ============================================================ */
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function parseRupiah(str) {
+  const clean = String(str).replace(/[^0-9]/g, '');
+  return clean ? parseInt(clean, 10) : 0;
+}
+function formatRupiah(num) { return 'Rp ' + num.toLocaleString('id-ID'); }
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => { el.className = 'toast'; }, 2400);
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const keyword = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  tbody.innerHTML = '';
+  pemudaData.forEach((item, idx) => {
+    if (keyword && !item.nama.toLowerCase().includes(keyword)) return;
+    const tr = document.createElement('tr');
+    if (item.checked) tr.classList.add('checked');
+    const ketClass = item.ket === '100.000' ? 'hundred'
+                   : item.ket === '50.000'  ? 'fifty'
+                   : (item.ket && item.ket !== '-') ? 'custom' : 'none';
+    const ketText = (item.ket && item.ket !== '-') ? escapeHTML(item.ket) : '-';
+    tr.innerHTML = `
+      <td class="c-no">${idx + 1}</td>
+      <td class="c-name">${escapeHTML(item.nama)}</td>
+      <td class="c-cek"><span class="cek-indicator ${item.checked ? 'on' : ''}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span></td>
+      <td class="c-ket"><span class="ket-val ${ketClass}">${ketText}</span></td>
+      <td class="c-act"><button class="dots-btn" onclick="openActionSheet(${idx})" aria-label="Aksi"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const total = pemudaData.length;
+  const checkedCount = pemudaData.filter(d => d.checked).length;
+  let money = 0;
+  pemudaData.forEach(d => money += parseRupiah(d.ket));
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statChecked').textContent = checkedCount;
+  document.getElementById('statMoney').textContent = formatRupiah(money);
+}
+
+function renderCommittee() {
+  const list = document.getElementById('committeeList');
+  list.innerHTML = '';
+  COMMITTEE.forEach(c => {
+    const waLink = c.wa
+      ? `https://wa.me/${c.wa}?text=${encodeURIComponent(WA_MESSAGE)}`
+      : `https://wa.me/?text=${encodeURIComponent(WA_MESSAGE)}`;
+    const row = document.createElement('div');
+    row.className = 'committee-row';
+    row.innerHTML = `
+      <div class="committee-info">
+        <div class="committee-name">${escapeHTML(c.name)}</div>
+        <div class="committee-role">${escapeHTML(c.role)}</div>
+      </div>
+      <a href="${waLink}" target="_blank" rel="noopener" class="wa-btn">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Chat
+      </a>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function filterRows() { renderTable(); }
+
+/* ============================================================
+   SESSION / LOGIN
+   ============================================================ */
+function updateSessionUI() {
+  const loginBtn = document.getElementById('loginBtn');
+  const chipContainer = document.getElementById('sessionChipContainer');
+  if (_session) {
+    loginBtn.classList.add('logged-in');
+    chipContainer.innerHTML = `<span class="session-chip"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>${escapeHTML(_session.username)}</span>`;
+  } else {
+    loginBtn.classList.remove('logged-in');
+    chipContainer.innerHTML = '';
+  }
+}
+
+function handleLoginButton() {
+  if (_session) {
+    if (confirm('Logout dari sesi ' + _session.username + '?')) {
+      _session = null;
+      updateSessionUI();
+      showToast('Berhasil logout');
+    }
+  } else {
+    openLogin();
+  }
+}
+
+function openLogin() {
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('loginUser').focus(), 100);
+}
+
+function closeLogin(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('loginOverlay').classList.add('hidden');
+  _pendingAfterLogin = null;
+}
+
+/* ---- SUBMIT LOGIN: user ketik plain → engine encode → compare ---- */
+function submitLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+
+  if (!user || !pass) {
+    errEl.textContent = 'Username dan password wajib diisi.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  // Encode input user dengan engine yang sama dgn yg dipakai saat menyimpan
+  const encUser = _enc(user);
+  const encPass = _enc(pass);
+
+  // Bandingkan dengan kredensial biner yang tersimpan di _accounts
+  const matched = _accounts.find(a => a.u === encUser && a.p === encPass);
+
+  if (!matched) {
+    errEl.textContent = 'Username atau password salah.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  _session = { role: matched.role, username: user };
+  document.getElementById('loginOverlay').classList.add('hidden');
+  updateSessionUI();
+  showToast('Selamat datang, ' + user + '!', 'success');
+
+  if (_pendingAfterLogin) {
+    const fn = _pendingAfterLogin;
+    _pendingAfterLogin = null;
+    setTimeout(fn, 250);
+  }
+}
+
+/* ============================================================
+   ACTION SHEET
+   ============================================================ */
+function openActionSheet(idx) {
+  _sheetIndex = idx;
+  const item = pemudaData[idx];
+  if (!item) return;
+  document.getElementById('sheetTitle').textContent = item.nama;
+  document.getElementById('sheetSubtitle').textContent = 'Nomor urut ' + (idx + 1);
+  document.getElementById('toggleBtnLabel').textContent =
+    item.checked ? 'Batalkan Tanda Shodaqoh' : 'Tandai Shodaqoh 100.000';
+  const lockHint = _session ? '' : '🔒';
+  ['editLockHint','addLockHint','delLockHint'].forEach(id => {
+    const el = document.getElementById(id);
+    el.textContent = lockHint;
+    el.style.display = _session ? 'none' : '';
+  });
+  document.getElementById('actionSheetOverlay').classList.remove('hidden');
+}
+
+function closeActionSheet(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('actionSheetOverlay').classList.add('hidden');
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function doToggleCheck() {
+  const idx = _sheetIndex;
+  const item = pemudaData[idx];
+  if (!item) return;
+  item.checked = !item.checked;
+  item.ket = item.checked ? '100.000' : '-';
+  closeActionSheet();
+  renderTable();
+  persist();
+  showToast(item.checked ? 'Ditandai: ' + item.nama : 'Tanda dibatalkan', 'success');
+}
+
+function requireLogin(actionFn) {
+  if (_session) {
+    actionFn();
+  } else {
+    closeActionSheet();
+    _pendingAfterLogin = actionFn;
+    openLogin();
+    showToast('Perlu login panitia dulu', 'warn');
+  }
+}
+
+function doEdit() {
+  const idx = _sheetIndex;
+  requireLogin(() => openEditModal(idx, 'edit'));
+}
+
+function doAdd() {
+  const idx = _sheetIndex;
+  requireLogin(() => openEditModal(idx, 'add'));
+}
+
+function doDelete() {
+  const idx = _sheetIndex;
+  requireLogin(() => {
+    const item = pemudaData[idx];
+    showConfirm('Hapus Pemuda', `Yakin ingin menghapus "${item.nama}" dari daftar?`, () => {
+      pemudaData.splice(idx, 1);
+      closeActionSheet();
+      renderTable();
+      persist();
+      showToast('Data dihapus', 'success');
+    });
+  });
+}
+
+/* ============================================================
+   EDIT MODAL
+   ============================================================ */
+function openEditModal(idx, mode) {
+  _editMode = mode;
+  _editIndex = idx;
+  closeActionSheet();
+  if (mode === 'edit') {
+    const item = pemudaData[idx];
+    document.getElementById('editTitle').textContent = 'Edit Data';
+    document.getElementById('editDesc').textContent = 'Perbarui informasi pemuda nomor ' + (idx + 1);
+    document.getElementById('editNama').value = item.nama;
+    document.getElementById('editKet').value = item.ket === '-' ? '' : item.ket;
+    document.getElementById('editChecked').checked = item.checked;
+  } else {
+    document.getElementById('editTitle').textContent = 'Tambah Pemuda';
+    document.getElementById('editDesc').textContent = 'Data baru akan ditambahkan di bawah "' + pemudaData[idx].nama + '"';
+    document.getElementById('editNama').value = '';
+    document.getElementById('editKet').value = '';
+    document.getElementById('editChecked').checked = false;
+  }
+  document.getElementById('editOverlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('editNama').focus(), 100);
+}
+
+function closeEdit(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('editOverlay').classList.add('hidden');
+}
+
+function saveEdit() {
+  const nama = document.getElementById('editNama').value.trim();
+  const ketRaw = document.getElementById('editKet').value.trim();
+  const checked = document.getElementById('editChecked').checked;
+  if (!nama) { showToast('Nama tidak boleh kosong', 'error'); return; }
+  let ket = ketRaw || '-';
+  if (checked && (ket === '-' || ket === '')) ket = '100.000';
+  const newItem = { nama, checked, ket };
+  if (_editMode === 'edit') {
+    pemudaData[_editIndex] = newItem;
+    showToast('Data diperbarui', 'success');
+  } else {
+    pemudaData.splice(_editIndex + 1, 0, newItem);
+    showToast('Pemuda ditambahkan', 'success');
+  }
+  closeEdit();
+  renderTable();
+  persist();
+}
+
+/* ============================================================
+   CONFIRM MODAL
+   ============================================================ */
+function showConfirm(title, desc, cb) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmDesc').textContent = desc;
+  _confirmCb = cb;
+  document.getElementById('confirmOverlay').classList.remove('hidden');
+}
+function closeConfirm(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('confirmOverlay').classList.add('hidden');
+  _confirmCb = null;
+}
+function executeConfirm() {
+  const cb = _confirmCb;
+  _confirmCb = null;
+  document.getElementById('confirmOverlay').classList.add('hidden');
+  if (cb) cb();
+}
+
+/* ============================================================
+   PERSIST + JSONBIN SYNC
+   ============================================================ */
+function persist() {
+  try { localStorage.setItem('shodaqoh_pemuda', JSON.stringify(pemudaData)); } catch (e) {}
+  if (JSONBIN_CONFIG.AUTO_SYNC && JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.MASTER_KEY) {
+    if (_syncTimer) clearTimeout(_syncTimer);
+    _syncTimer = setTimeout(syncToCloud, 1200);
+  }
+}
+
+async function syncToCloud() {
+  const payload = { updatedAt: new Date().toISOString(), pemuda: pemudaData };
+  setSyncState('syncing');
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.BIN_ID}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_CONFIG.MASTER_KEY },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    setSyncState('online', 'Tersimpan di cloud');
+  } catch (err) {
+    console.error('Sync failed:', err);
+    setSyncState('error', 'Gagal sync (lokal aman)');
+  }
+}
+
+async function loadFromCloud() {
+  if (!JSONBIN_CONFIG.BIN_ID || !JSONBIN_CONFIG.MASTER_KEY) return null;
+  try {
+    setSyncState('syncing', 'Memuat dari cloud...');
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.BIN_ID}/latest`, {
+      headers: { 'X-Master-Key': JSONBIN_CONFIG.MASTER_KEY }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    setSyncState('online', 'Terhubung ke cloud');
+    return json.record;
+  } catch (err) {
+    console.error('Load cloud failed:', err);
+    setSyncState('offline', 'Mode lokal (offline)');
+    return null;
+  }
+}
+
+function setSyncState(state, text) {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncText');
+  dot.className = 'sync-dot ' + (state === 'syncing' ? 'online' : state);
+  if (text) lbl.textContent = text;
+  else if (state === 'syncing') lbl.textContent = 'Menyimpan...';
+}
+
+/* ============================================================
+   EXPORT PNG (multi-kolom, hanya judul + tabel)
+   ============================================================ */
+async function downloadPNG() {
+  const total = pemudaData.length;
+  if (total === 0) { showToast('Data kosong, tidak ada yang diunduh', 'warn'); return; }
+  let cols = Math.ceil(total / 30);
+  cols = Math.max(1, Math.min(4, cols));
+  const rowsPerCol = Math.ceil(total / cols);
+
+  const wrap = document.createElement('div');
+  wrap.style.cssText = `position: fixed; left: -99999px; top: 0; background: #ffffff; font-family: 'Inter', system-ui, sans-serif; color: #0f172a; padding: 0; width: fit-content;`;
+
+  const titleBlock = document.createElement('div');
+  titleBlock.style.cssText = `padding: 26px 28px 18px; background: linear-gradient(160deg, #064e3b 0%, #065f46 60%, #0f766e 100%); color: #ffffff; border-bottom: 3px solid #f59e0b;`;
+  titleBlock.innerHTML = `
+    <div style="font-size:10px; font-weight:600; letter-spacing:2px; color:#fcd34d; text-transform:uppercase; margin-bottom:6px;">KAMPUNG RAWA BADAK</div>
+    <div style="font-family:'Playfair Display', serif; font-size:26px; font-weight:700; line-height:1.15; letter-spacing:0.2px;">Data Shodaqoh Pemuda</div>
+    <div style="font-size:12px; color:#d1fae5; margin-top:5px; font-weight:400;">Peringatan Isra Miraj Nabi Muhammad SAW</div>
+    <div style="font-size:11.5px; color:#fef3c7; margin-top:10px; background:rgba(0,0,0,0.22); padding:4px 10px; border-radius:5px; display:inline-block; font-weight:500;">09 Januari 2027</div>
+  `;
+  wrap.appendChild(titleBlock);
+
+  const grid = document.createElement('div');
+  const colWidth = 290;
+  grid.style.cssText = `display: grid; grid-template-columns: repeat(${cols}, ${colWidth}px); gap: 14px; padding: 16px 22px 22px; background: #ffffff;`;
+
+  for (let c = 0; c < cols; c++) {
+    const start = c * rowsPerCol;
+    const end = Math.min(start + rowsPerCol, total);
+    const col = document.createElement('div');
+    col.style.cssText = `background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden;`;
+    const thead = document.createElement('div');
+    thead.style.cssText = `display:grid; grid-template-columns:26px 1fr 26px 66px; padding:8px 10px; background:#ecfdf5; border-bottom:1.5px solid #065f46; font-size:9.5px; font-weight:700; color:#064e3b; text-transform:uppercase; letter-spacing:0.5px;`;
+    thead.innerHTML = `<div>#</div><div>Nama</div><div style="text-align:center;">Cek</div><div style="text-align:right;">Ket.</div>`;
+    col.appendChild(thead);
+    for (let i = start; i < end; i++) {
+      const d = pemudaData[i];
+      const row = document.createElement('div');
+      const bg = d.checked ? '#ecfdf5' : '#ffffff';
+      row.style.cssText = `display:grid; grid-template-columns:26px 1fr 26px 66px; padding:6px 10px; font-size:11px; border-bottom:1px solid #f1f5f9; background:${bg}; align-items:center; min-height:30px;`;
+      const cekColor = d.checked ? '#047857' : '#cbd5e1';
+      const cekMark = d.checked ? '✓' : '○';
+      const cekWeight = d.checked ? '700' : '400';
+      let ketColor = '#94a3b8', ketWeight = '500';
+      if (d.ket === '100.000') { ketColor = '#065f46'; ketWeight = '700'; }
+      else if (d.ket === '50.000') { ketColor = '#b45309'; ketWeight = '700'; }
+      else if (d.ket && d.ket !== '-') { ketColor = '#334155'; ketWeight = '700'; }
+      row.innerHTML = `
+        <div style="color:#64748b; font-weight:600; font-size:10.5px;">${i + 1}</div>
+        <div style="color:#0f172a; font-weight:500; line-height:1.25; word-break:break-word;">${escapeHTML(d.nama)}</div>
+        <div style="text-align:center; color:${cekColor}; font-weight:${cekWeight}; font-size:13px;">${cekMark}</div>
+        <div style="text-align:right; color:${ketColor}; font-weight:${ketWeight}; font-variant-numeric:tabular-nums;">${d.ket === '-' ? '-' : escapeHTML(d.ket)}</div>
+      `;
+      col.appendChild(row);
+    }
+    grid.appendChild(col);
+  }
+  wrap.appendChild(grid);
+  document.body.appendChild(wrap);
+
+  try {
+    const fullWidth = wrap.scrollWidth;
+    const fullHeight = wrap.scrollHeight;
+    const scale = Math.min(2, 16000 / Math.max(fullWidth, fullHeight));
+    const canvas = await html2canvas(wrap, {
+      scale: Math.max(scale, 2),
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      width: fullWidth,
+      height: fullHeight,
+      windowWidth: fullWidth,
+      windowHeight: fullHeight
+    });
+    const link = document.createElement('a');
+    link.download = `Data_Shodaqoh_Pemuda_RawaBadak_${new Date().toISOString().slice(0,10)}.png`;
+    link.href = canvas.toDataURL('image/png', 1.0);
+    link.click();
+    showToast('Gambar berhasil diunduh (' + cols + ' kolom)', 'success');
+  } catch (err) {
+    console.error('Export PNG failed:', err);
+    showToast('Gagal membuat gambar', 'error');
+  } finally {
+    document.body.removeChild(wrap);
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function init() {
+  if (JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.MASTER_KEY) {
+    const cloud = await loadFromCloud();
+    if (cloud && Array.isArray(cloud.pemuda) && cloud.pemuda.length > 0) {
+      pemudaData = cloud.pemuda;
+      renderTable();
+      renderCommittee();
+      return;
+    }
+  } else {
+    setSyncState('offline', 'Mode lokal');
+  }
+  try {
+    const local = localStorage.getItem('shodaqoh_pemuda');
+    if (local) {
+      const parsed = JSON.parse(local);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        pemudaData = parsed;
+        renderTable();
+        renderCommittee();
+        return;
+      }
+    }
+  } catch (e) {}
+  pemudaData = DEFAULT_DATA.map(d => ({ ...d }));
+  renderTable();
+  renderCommittee();
+  if (JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.MASTER_KEY) persist();
+}
+
+/* ============================================================
+   TOOL DEBUG (untuk kamu sebagai admin)
+   Jalankan di console: __adminCodes()
+   Akan mendekripsi kredensial biner dan menampilkannya utk verifikasi.
+   ============================================================ */
+window.__adminCodes = function () {
+  console.log('%c═══════════════════════════════════════', 'color:#059669;font-weight:bold;');
+  console.log('%c  KREDENSIAL PANITIA (decoded)', 'color:#059669;font-weight:bold;font-size:13px;');
+  console.log('%c═══════════════════════════════════════', 'color:#059669;font-weight:bold;');
+  _accounts.forEach(a => {
+    console.log(`%c${a.role.toUpperCase()} → ${_dec(a.u)} / ${_dec(a.p)}`, 'color:#b45309;font-weight:bold;');
+  });
+  console.log('%c⚠ Bagikan ke pihak berwenang saja.', 'color:#64748b;font-style:italic;');
+  return _accounts;
+};
+
+init();
+</script>
+</body>
+</html>
